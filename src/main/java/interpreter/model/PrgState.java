@@ -6,6 +6,7 @@ import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
+import java.util.TreeMap;
 
 public class PrgState {
     private IStack<IStmt> exeStack;
@@ -13,19 +14,21 @@ public class PrgState {
     private IList<IValue> out;
     private IStmt originalProgram; // Optional field, but good to have
     private IDictionary<StringValue, BufferedReader> fileTable;
-
-    public PrgState(IStack<IStmt> stk, IDictionary<String, IValue> symtbl, IList<IValue> ot, IDictionary<StringValue, BufferedReader> fileTable, IStmt prg) {
+    private IHeap heap;
+    
+    public PrgState(IStack<IStmt> stk, IDictionary<String, IValue> symtbl, IList<IValue> ot, IDictionary<StringValue, BufferedReader> fileTable, IHeap heap, IStmt prg) {
         this.exeStack = stk;
         this.symTable = symtbl;
         this.out = ot;
         this.fileTable = fileTable;
         this.originalProgram = prg; // For now, we don't need a deep copy
+        this.heap =heap;
         // Push the initial program onto the execution stack
         this.exeStack.push(prg);
     }
 
     public static PrgState of(IStmt program) {
-        return new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new MyDictionary<>(), program);
+        return new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new MyDictionary<>(), new MyHeap(),program);
     }
 
     public String toLogString() {
@@ -38,6 +41,8 @@ public class PrgState {
         out.toList().forEach(v -> sb.append(v).append('\n'));
         sb.append("FileTable:\n");
         fileTable.toMap().keySet().forEach(f -> sb.append(f.val()).append('\n'));
+        sb.append("Heap:\n");
+        new TreeMap<>(heap.getContent()).forEach((k, v) -> sb.append(k).append(" --> ").append(v).append('\n'));
         return sb.toString();
     }
 
@@ -54,6 +59,9 @@ public class PrgState {
     public IDictionary<StringValue, BufferedReader> getFileTable() { return fileTable; }
     public void setFileTable(IDictionary<StringValue, BufferedReader> fileTable) { this.fileTable = fileTable; }
 
+    public IHeap getHeap() { return heap; }
+    public void setHeap(IHeap heap) { this.heap = heap; }
+
     @Override
     public String toString() {
         return "--- Program State ---\n" +
@@ -61,6 +69,7 @@ public class PrgState {
                 "SymTable: " + symTable.toString() + "\n" +
                 "Out: " + out.toString() + "\n" +
                 "FileTable: " + fileTable.toString() + "\n" +
+                "Heap: " + heap.toString() + "\n" +
                 "---------------------\n";
     }
 }
