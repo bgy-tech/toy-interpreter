@@ -15,6 +15,7 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
     @Override
     public PrgState execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();
+        var heap = state.getHeap();
 
         // 1. Check if varName is declared in SymTable
         if (!symTable.isDefined(varName)) {
@@ -27,7 +28,7 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
         }
 
         // 3. Evaluate expression to a StringValue
-        var val = exp.eval(symTable);
+        var val = exp.eval(symTable, heap);
         if (!(val instanceof StringValue fileName)) {
             throw new StatementException("readFile: " + exp + " does not evaluate to a string");
         }

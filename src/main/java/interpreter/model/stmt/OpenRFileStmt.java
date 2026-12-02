@@ -15,7 +15,7 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
     @Override
     public PrgState execute(PrgState state) throws MyException {
         // 1. Evaluate the expression
-        var val = exp.eval(state.getSymTable());
+        var val = exp.eval(state.getSymTable(), state.getHeap());
         if (!(val instanceof StringValue fileName)) {
             //if it is an instance ==> filename = (StringValue) val
             throw new StatementException("openRFile: " + exp + " is not a string");
