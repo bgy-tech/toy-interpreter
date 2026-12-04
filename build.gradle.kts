@@ -31,3 +31,7 @@ tasks.named<JavaExec>("run") {
 tasks.named<Test>("test") {
     useJUnitPlatform()
 }
+
+tasks.withType<JavaExec> {
+    standardInput = System.`in`
+}

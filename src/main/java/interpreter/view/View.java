@@ -19,6 +19,11 @@ public class View {
             System.out.println("3. Run Example 3: " + Examples.ex3);
             System.out.println("4. Run Example 4: " + Examples.ex4);
             System.out.println("5. Run Example 5: " + Examples.ex5);
+            System.out.println("6. Run Example 6: " + Examples.ex6);
+            System.out.println("7. Run Example 7: " + Examples.ex7);
+            System.out.println("8. Run Example 8: " + Examples.ex8);
+            System.out.println("9. Run Example 9: " + Examples.ex9);
+            System.out.println("10. Run Example 10: " + Examples.ex10);
             System.out.println("0. Exit");
             System.out.print("Input option: ");
 
@@ -33,6 +38,11 @@ public class View {
                 case "3" -> Examples.ex3;
                 case "4" -> Examples.ex4;
                 case "5" -> Examples.ex5;
+                case "6" -> Examples.ex6;
+                case "7" -> Examples.ex7;
+                case "8" -> Examples.ex8;
+                case "9" -> Examples.ex9;
+                case "10" -> Examples.ex10;
                 default -> null;
             };
 
