@@ -7,6 +7,8 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
+import java.util.Optional;
+
 
 public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
     /*
@@ -19,7 +21,7 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
     *                 2. value -equals with type of locationType?
     * */
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         if (!(state.getSymTable().isDefined(varName))){
             throw new StatementException("wH: "+ varName + "is not defined");
         }
@@ -41,7 +43,7 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
 
 
         state.getHeap().update(address, updateVal);
-        return state;
+        return Optional.empty();
     }
     @Override
     public String toString(){
