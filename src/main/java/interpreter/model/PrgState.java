@@ -1,11 +1,14 @@
 package interpreter.model;
 
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
 import interpreter.model.adt.*;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
+import java.util.Optional;
 import java.util.TreeMap;
 
 public class PrgState {
@@ -15,7 +18,11 @@ public class PrgState {
     private IStmt originalProgram; // Optional field, but good to have
     private IDictionary<StringValue, BufferedReader> fileTable;
     private IHeap heap;
-    
+    private final int id; // new in A5
+    private static int nextId = 1;
+
+    private static synchronized int newId() { return nextId++; }
+
     public PrgState(IStack<IStmt> stk, IDictionary<String, IValue> symtbl, IList<IValue> ot, IDictionary<StringValue, BufferedReader> fileTable, IHeap heap, IStmt prg) {
         this.exeStack = stk;
         this.symTable = symtbl;
@@ -25,6 +32,8 @@ public class PrgState {
         this.heap =heap;
         // Push the initial program onto the execution stack
         this.exeStack.push(prg);
+        this.id = newId();
+
     }
 
     public static PrgState of(IStmt program) {
@@ -33,6 +42,7 @@ public class PrgState {
 
     public String toLogString() {
         var sb = new StringBuilder();
+        sb.append("Thread id: ").append(id).append("\n");
         sb.append("ExeStack:\n");
         exeStack.toList().forEach(s -> sb.append(s).append('\n'));
         sb.append("SymTable:\n");
@@ -62,9 +72,19 @@ public class PrgState {
     public IHeap getHeap() { return heap; }
     public void setHeap(IHeap heap) { this.heap = heap; }
 
+    public int getId() { return id; }
+    public boolean isNotCompleted() { return !exeStack.isEmpty(); }
+
+    public Optional<PrgState> oneStep() throws MyException {
+        if (exeStack.isEmpty())
+            throw new StatementException("program state stack is empty");
+        IStmt crtStmt = exeStack.pop();
+        return crtStmt.execute(this);
+    }
     @Override
     public String toString() {
         return "--- Program State ---\n" +
+                "Thread Id: " + id + "\n" +
                 "ExeStack: " + exeStack.toString() + "\n" +
                 "SymTable: " + symTable.toString() + "\n" +
                 "Out: " + out.toString() + "\n" +

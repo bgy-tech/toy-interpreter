@@ -17,7 +17,7 @@ public class Controller {
         this.repo = repo;
         this.displayFlag = displayFlag;
     }
-
+/*
     public PrgState oneStep(PrgState state) throws MyException {
         IStack<IStmt> stk = state.getExeStack();
         if (stk.isEmpty()) {
@@ -25,7 +25,9 @@ public class Controller {
         }
         IStmt crtStmt = stk.pop();
         return crtStmt.execute(state);
-    }
+    }*/
+
+
 
     public void allStep() throws MyException {
         PrgState prg = repo.getCrtPrg();
@@ -33,7 +35,7 @@ public class Controller {
         display(prg);
 
         while (!prg.getExeStack().isEmpty()) {
-            oneStep(prg);
+            prg.oneStep();
             repo.logPrgStateExec();
             prg.getHeap().setContent(safeGarbageCollector(
                     getAddrFromSymTable(prg.getSymTable().toMap().values()),
