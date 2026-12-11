@@ -51,15 +51,14 @@ class ControllerTest {
     @Test
     void oneStepOnEmptyStackThrowsException() throws MyException {
         PrgState state = PrgState.of(new NopStmt());
-        var repo = new Repository(state, dir.resolve("log.txt").toString());
-        Controller controller = new Controller(repo, false);
+
 
         // First oneStep pops and executes the initial NopStmt, leaving the stack empty
-        controller.oneStep(state);
+        state.oneStep();
         assertTrue(state.getExeStack().isEmpty());
 
         // Calling oneStep again on the now-empty stack must throw StatementException
-        var exc = assertThrows(StatementException.class, () -> controller.oneStep(state));
+        var exc = assertThrows(StatementException.class, state::oneStep);
         assertEquals("program state stack is empty", exc.getMessage());
     }
 

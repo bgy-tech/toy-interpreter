@@ -42,7 +42,7 @@ public class PrgState {
 
     public String toLogString() {
         var sb = new StringBuilder();
-        sb.append("Thread id: ").append(id).append("\n");
+        sb.append("Thread Id: ").append(id).append("\n");
         sb.append("ExeStack:\n");
         exeStack.toList().forEach(s -> sb.append(s).append('\n'));
         sb.append("SymTable:\n");
