@@ -28,6 +28,7 @@ public final class GarbageCollector {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+
     /** Returns all heap addresses reachable from roots directly or transitively through the heap. */
     public static Set<Integer> reachableAddresses(Set<Integer> roots, Map<Integer, IValue> heap) {
         Set<Integer> reachable = new HashSet<>(roots);

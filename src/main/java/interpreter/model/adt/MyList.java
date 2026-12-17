@@ -9,13 +9,13 @@ public class MyList<T> implements IList<T> {
     ArrayList<T> out = new ArrayList<>();
 
     @Override
-    public void add(T v) throws ADTException {
+    public synchronized void add(T v) throws ADTException {
         if (v == null) throw new ADTException("Expression cant be null, try again!");
         out.add(v);
     }
 
     @Override
-    public T get(int index) throws ADTException {
+    public synchronized T get(int index) throws ADTException {
         if (out.size() <= index || index < 0){
             throw new ADTException("Index does not exist, try again!");
         }
@@ -24,16 +24,16 @@ public class MyList<T> implements IList<T> {
     }
 
     @Override
-    public int size() {
+    public synchronized int size() {
         return out.size();
     }
 
     @Override
-    public List<T> toList(){
+    public synchronized List<T> toList(){
         return List.copyOf(this.out);
     }
     @Override
-    public String toString(){
+    public synchronized String toString(){
         return out.toString();
     }
 }

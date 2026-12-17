@@ -1,6 +1,7 @@
 plugins {
     application
     java
+    id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
 repositories {
@@ -19,12 +20,25 @@ java {
     }
 }
 
+javafx {
+    version = "25"
+    modules = listOf("javafx.controls", "javafx.fxml")
+}
+
 application {
-    mainClass = "interpreter.Main"
+    mainClass = "interpreter.view.gui.GuiMain"
 }
 
 tasks.named<JavaExec>("run") {
-    standardInput = System.`in` // Allows keyboard input for the text menu
+    standardInput = System.`in`
+    workingDir = rootDir
+}
+
+// Keeps your console menu from A3-A6 available via ./gradlew runText
+tasks.register<JavaExec>("runText") {
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass = "interpreter.Main"
+    standardInput = System.`in`
     workingDir = rootDir
 }
 
