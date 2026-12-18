@@ -15,7 +15,7 @@ public class Main {
     public static void main(String[] args) {
         List<IStmt> programs = List.of(
                 Examples.ex1, Examples.ex2, Examples.ex3, Examples.ex4, Examples.ex5,
-                Examples.ex6,Examples.ex7,Examples.ex8,Examples.ex9,Examples.ex10, Examples.ex_a4_test
+                Examples.ex6,Examples.ex7,Examples.ex8,Examples.ex9,Examples.ex10, Examples.ex11, Examples.ex_a4_test
         );
 
         TextMenu menu = new TextMenu();

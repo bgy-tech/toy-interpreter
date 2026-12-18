@@ -7,11 +7,43 @@ import interpreter.model.adt.IStack;
 import interpreter.model.stmt.IStmt;
 import interpreter.repository.IRepository;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.*;
+import java.util.stream.Collectors;
+
 import static interpreter.controller.GarbageCollector.*;
 
 public class Controller {
     private IRepository repo;
     private boolean displayFlag;
+    private ExecutorService executor;
+
+    List<PrgState> removeCompletedPrg(List<PrgState> inPrgList) {
+        return inPrgList.stream()
+                .filter(PrgState::isNotCompleted)
+                .collect(Collectors.toList()); // a mutable list
+    }
+
+    void oneStepForAllPrg(List<PrgState> prgList) throws MyException, InterruptedException {
+        for (PrgState prg : prgList) repo.logPrgStateExec(prg); // before the step
+        List<Callable<Optional<PrgState>>> callList = prgList.stream()
+                .map(p -> (Callable<Optional<PrgState>>) p::oneStep)
+                .toList();
+        List<PrgState> newPrgList = new ArrayList<>();
+        for (Future<Optional<PrgState>> future : executor.invokeAll(callList)) {
+            try {
+                future.get().ifPresent(newPrgList::add); // a new thread?
+            } catch (ExecutionException e) { // a statement failed
+                if (e.getCause() instanceof MyException me) throw me;
+                throw new MyException("unexpected error: " + e.getCause());
+            }
+        }
+        prgList.addAll(newPrgList); // the new threads
+        for (PrgState prg : prgList) repo.logPrgStateExec(prg); // after the step
+        repo.setPrgList(prgList);
+    }
 
     public Controller(IRepository repo, boolean displayFlag) {
         this.repo = repo;
@@ -29,21 +61,29 @@ public class Controller {
 
 
 
-    public void allStep() throws MyException {
-        PrgState prg = repo.getPrgList().getFirst();;
-        repo.logPrgStateExec(prg);
-        display(prg);
-
-        while (!prg.getExeStack().isEmpty()) {
-            prg.oneStep();
-            repo.logPrgStateExec(prg);
-            prg.getHeap().setContent(safeGarbageCollector(
-                    getAddrFromSymTable(prg.getSymTable().toMap().values()),
-                    prg.getHeap().getContent()));
-            repo.logPrgStateExec(prg);
-            display(prg);
+    public void allStep() throws MyException, InterruptedException {
+        executor = Executors.newFixedThreadPool(2);
+        try {
+            List<PrgState> prgList = removeCompletedPrg(repo.getPrgList());
+            while (!prgList.isEmpty()) {
+                collectGarbage(prgList); // section 2.7
+                oneStepForAllPrg(prgList);
+                prgList = removeCompletedPrg(repo.getPrgList());
+            }
+        } finally {
+            executor.shutdownNow(); // also after an error
         }
     }
+    private void collectGarbage(List<PrgState> prgList) {
+        var roots = getAddrFromSymTable(
+                prgList.stream()
+                        .flatMap(p -> p.getSymTable().toMap().values().stream())
+                        .toList());
+        var heap = prgList.getFirst().getHeap();
+        heap.setContent(safeGarbageCollector(roots, heap.getContent()));
+    }
+
+
 
     private void display(PrgState state) {
         if (displayFlag) {

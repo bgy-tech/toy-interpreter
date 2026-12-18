@@ -1,6 +1,5 @@
 package interpreter.controller;
 
-import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
@@ -20,7 +19,7 @@ class ControllerTest {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws Exception {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep(); // display off
@@ -28,28 +27,28 @@ class ControllerTest {
     }
 
     @Test
-    void example1PrintsTwo() throws MyException {
+    void example1PrintsTwo() throws Exception{
         PrgState state = run(Examples.ex1);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
-    void example2PrintsEighteen() throws MyException {
+    void example2PrintsEighteen() throws Exception {
         PrgState state = run(Examples.ex2);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(18), state.getOut().get(0));
     }
 
     @Test
-    void example3PrintsTwo() throws MyException {
+    void example3PrintsTwo() throws Exception {
         PrgState state = run(Examples.ex3);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
-    void oneStepOnEmptyStackThrowsException() throws MyException {
+    void oneStepOnEmptyStackThrowsException() throws Exception {
         PrgState state = PrgState.of(new NopStmt());
 
 
@@ -85,7 +84,7 @@ class ControllerTest {
     }
 
     @Test
-    void example5PrintsFive() throws MyException {
+    void example5PrintsFive() throws Exception {
         PrgState s = run(Examples.ex5);
         assertTrue(s.getExeStack().isEmpty());
         assertEquals(new IntValue(5), s.getOut().get(0));
